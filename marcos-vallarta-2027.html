@@ -156,7 +156,20 @@ function musica(){
   g.gain.setValueAtTime(0, audio.currentTime);
   g.gain.linearRampToValueAtTime(.12, audio.currentTime+3);
   g.gain.linearRampToValueAtTime(0, audio.currentTime+27);
-  [130.8,196,261.6,329.6].forEach((f,i) => { const o = audio.createOscillator(); o.frequency.value = f; o.connect(g); o.start(audio.currentTime+i*1.5); o.stop(audio.currentTime+27); });
+  const nota = (f, t, dur, vol) => {
+    const o = audio.createOscillator(), n = audio.createGain(), ini = audio.currentTime + t;
+    o.frequency.value = f;
+    n.gain.setValueAtTime(0, ini);
+    n.gain.linearRampToValueAtTime(vol, ini+.03);
+    n.gain.exponentialRampToValueAtTime(.001, ini+dur);
+    o.connect(n); n.connect(g); o.start(ini); o.stop(ini+dur);
+  };
+  const acordes = [[261.6,329.6,392,493.9],[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,392]];
+  for (let c=0;c<9;c++){
+    const a = acordes[c%4];
+    nota(a[0]/2, c*3, 3, .7);
+    [0,1,2,3,2,1].forEach((k,i) => nota(a[k]*2, c*3+i*.5, 1.6, .6));
+  }
 }
 function terminar(){
   if (fin) return; fin = true;
